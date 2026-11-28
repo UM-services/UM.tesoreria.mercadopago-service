@@ -15,6 +15,7 @@ import um.tesoreria.mercadopago.hexagonal.mercadopago.shared.domain.model.Contex
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -43,7 +44,7 @@ class ChequearCuotaUseCaseImplTest {
         assertThat(useCase.chequear(7L)).isEqualTo("Checked");
 
         verifyNoInteractions(preferenciaCuotaService);
-        verify(contextoService, never()).actualizar(any());
+        verify(contextoService, never()).actualizarPreferencia(any());
     }
 
     @Test
@@ -54,7 +55,7 @@ class ChequearCuotaUseCaseImplTest {
 
         assertThat(useCase.chequear(7L)).isEqualTo("Checked");
 
-        verify(contextoService, never()).actualizar(any());
+        verify(contextoService, never()).actualizarPreferencia(any());
     }
 
     @Test
@@ -67,7 +68,7 @@ class ChequearCuotaUseCaseImplTest {
 
         assertThat(useCase.chequear(7L)).isEqualTo("Checked");
 
-        verify(contextoService).actualizar(par.getContexto());
+        verify(contextoService).actualizarPreferencia(par.getContexto());
     }
 
     @Test
@@ -78,7 +79,7 @@ class ChequearCuotaUseCaseImplTest {
 
         assertThat(useCase.chequear(7L)).isEqualTo("Checked");
 
-        verify(contextoService, never()).actualizar(any());
+        verify(contextoService, never()).actualizarPreferencia(any());
     }
 
     @Test
@@ -91,7 +92,7 @@ class ChequearCuotaUseCaseImplTest {
 
         assertThat(useCase.chequear(7L)).isEqualTo("Checked");
 
-        verify(contextoService, never()).actualizar(any());
+        verify(contextoService, never()).actualizarPreferencia(any());
     }
 
     @Test
@@ -100,7 +101,7 @@ class ChequearCuotaUseCaseImplTest {
         par.getContexto().setInitPoint("https://mp/init");
         when(contextoService.crearContexto(7L)).thenReturn(par);
         when(preferenciaCuotaService.crear(par.getContexto(), par.getCuota())).thenReturn(par.getContexto());
-        when(contextoService.actualizar(par.getContexto())).thenThrow(new RuntimeException("core caido"));
+        doThrow(new RuntimeException("core caido")).when(contextoService).actualizarPreferencia(par.getContexto());
 
         assertThat(useCase.chequear(7L)).isEqualTo("Checked");
     }

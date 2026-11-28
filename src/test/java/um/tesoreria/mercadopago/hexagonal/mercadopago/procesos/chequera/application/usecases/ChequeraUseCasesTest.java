@@ -18,6 +18,7 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -56,7 +57,7 @@ class ChequeraUseCasesTest {
 
         assertThat(result).hasSize(1);
         assertThat(result.get(0).getCuota()).isSameAs(cuota1);
-        verify(contextoService).actualizar(par.getContexto());
+        verify(contextoService).actualizarPreferencia(par.getContexto());
     }
 
     @Test
@@ -68,7 +69,7 @@ class ChequeraUseCasesTest {
         when(preferenciaCuotaService.crear(par.getContexto(), par.getCuota())).thenReturn(null);
 
         assertThat(crearUseCase.crear(1, 2, 3L, 4)).isEmpty();
-        verify(contextoService, never()).actualizar(any());
+        verify(contextoService, never()).actualizarPreferencia(any());
     }
 
     @Test
@@ -78,7 +79,7 @@ class ChequeraUseCasesTest {
         when(chequeraCuotaService.getPendientes(1, 2, 3L, 4)).thenReturn(List.of(cuota));
         when(contextoService.crearContexto(100L)).thenReturn(par);
         when(preferenciaCuotaService.crear(par.getContexto(), par.getCuota())).thenReturn(par.getContexto());
-        when(contextoService.actualizar(any())).thenThrow(new RuntimeException("core caido"));
+        doThrow(new RuntimeException("core caido")).when(contextoService).actualizarPreferencia(any());
 
         assertThat(crearUseCase.crear(1, 2, 3L, 4)).hasSize(1);
     }
@@ -94,7 +95,7 @@ class ChequeraUseCasesTest {
         var result = bulkUseCase.crear(1, 2, 3L, 4);
 
         assertThat(result).hasSize(1);
-        verify(contextoService).actualizarTodos(List.of(par1.getContexto()));
+        verify(contextoService).actualizarPreferencia(par1.getContexto());
     }
 
     @Test
@@ -104,7 +105,7 @@ class ChequeraUseCasesTest {
         when(preferenciaCuotaService.crear(par.getContexto(), par.getCuota())).thenReturn(null);
 
         assertThat(bulkUseCase.crear(1, 2, 3L, 4)).isEmpty();
-        verify(contextoService, never()).actualizarTodos(any());
+        verify(contextoService, never()).actualizarPreferencia(any());
     }
 
     @Test
@@ -112,7 +113,7 @@ class ChequeraUseCasesTest {
         var par = par(10L, cuota(100L));
         when(contextoService.crearContextosChequera(1, 2, 3L, 4)).thenReturn(List.of(par));
         when(preferenciaCuotaService.crear(par.getContexto(), par.getCuota())).thenReturn(par.getContexto());
-        when(contextoService.actualizarTodos(any())).thenThrow(new RuntimeException("core caido"));
+        doThrow(new RuntimeException("core caido")).when(contextoService).actualizarPreferencia(any());
 
         assertThat(bulkUseCase.crear(1, 2, 3L, 4)).hasSize(1);
     }

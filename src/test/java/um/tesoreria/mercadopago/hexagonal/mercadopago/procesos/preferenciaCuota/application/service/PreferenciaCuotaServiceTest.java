@@ -64,7 +64,7 @@ class PreferenciaCuotaServiceTest {
         var result = service.crearYGuardar(contexto, cuota);
 
         assertThat(result).isSameAs(contexto);
-        verify(contextoService).actualizar(contexto);
+        verify(contextoService).actualizarPreferencia(contexto);
     }
 
     @Test
@@ -77,7 +77,7 @@ class PreferenciaCuotaServiceTest {
 
         service.crearYGuardar(contexto, cuota);
 
-        verify(contextoService).actualizar(contexto);
+        verify(contextoService).actualizarPreferencia(contexto);
     }
 
     @Test
@@ -90,7 +90,7 @@ class PreferenciaCuotaServiceTest {
 
         service.crearYGuardar(contexto, cuota);
 
-        verify(contextoService, never()).actualizar(any());
+        verify(contextoService, never()).actualizarPreferencia(any());
     }
 
     @Test
@@ -101,7 +101,22 @@ class PreferenciaCuotaServiceTest {
 
         service.crearYGuardar(contexto, cuota);
 
-        verify(contextoService, never()).actualizar(any());
+        verify(contextoService, never()).actualizarPreferencia(any());
+    }
+
+    @Test
+    void crearYGuardarNoPersisteSiLaActualizacionFallo() {
+        var contexto = contexto();
+        contexto.setInitPoint("https://mp/init");
+        contexto.setPreferenceId("pref-1");
+        contexto.setChanged((byte) 1);
+        var cuota = cuota();
+        // El caso de uso de actualización falló: devuelve el contexto con changed=1.
+        when(crearPreferenciaCuotaUseCase.crear(contexto, cuota)).thenReturn(contexto);
+
+        service.crearYGuardar(contexto, cuota);
+
+        verify(contextoService, never()).actualizarPreferencia(any());
     }
 
     private ContextoMercadoPago contexto() {
