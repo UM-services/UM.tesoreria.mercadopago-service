@@ -2,6 +2,20 @@
 
 Todos los cambios notables en este proyecto serán documentados en este archivo.
 
+## [0.13.2] - 2026-11-28
+
+### Fixed
+- fix(persistencia): Los flujos de cuota (`ChequearCuotaUseCaseImpl`), chequera individual (`CrearContextosChequeraUseCaseImpl`), chequera bulk (`CrearContextosChequeraBulkUseCaseImpl`) y vacante (`CrearPreferenciaVacanteUseCaseImpl`) persisten el contexto con `ContextoService.actualizarPreferencia` (`PATCH /updateContext/{id}/preferencia`) en lugar de `actualizar`/`actualizarTodos` (`PUT /updateContext`, `PUT /updateContexts`). El patch sólo envía los campos de la preferencia (`fechaVencimiento`, `importe`, `initPoint`, `preferenceId`, `preference`, `changed`, `lastVencimientoUpdated`), por lo que una escritura de estos flujos ya no puede pisar datos de pago del contexto (fuente: `ChequearCuotaUseCaseImpl.java`, `CrearContextosChequeraUseCaseImpl.java`, `CrearContextosChequeraBulkUseCaseImpl.java`, `CrearPreferenciaVacanteUseCaseImpl.java`, `ContextoClientAdapter.java`, `git diff HEAD`).
+- fix(preferenciaCuota): `PreferenciaCuotaService.crearYGuardar` sólo persiste cuando la preferencia se creó (no había `preferenceId` previo o cambió) o cuando la actualización en Mercado Pago terminó con `changed=0`; antes del patch deja `changed=0` y `lastVencimientoUpdated` en UTC. Si la actualización falla y el contexto vuelve con `changed=1`, no se persiste, de modo que el contexto queda pendiente para el próximo barrido (fuente: `PreferenciaCuotaService.java`, `PreferenciaCuotaServiceTest.java`, `git diff HEAD`).
+- test(persistencia): Nuevo `PreferenciaCuotaServiceTest.crearYGuardarNoPersisteSiLaActualizacionFallo`; `ChequearCuotaUseCaseImplTest`, `ChequeraUseCasesTest`, `PreferenciaCuotaServiceTest` y `CrearPreferenciaVacanteUseCaseImplTest` verifican `actualizarPreferencia` en lugar de `actualizar`/`actualizarTodos` (fuente: `src/test/java/um/tesoreria/mercadopago/**`, `git diff HEAD`).
+
+### Changed
+- refactor(chequera): El flujo bulk deja de usar `actualizarTodos` (un `PUT /updateContexts`) y pasa a un `actualizarPreferencia` por contexto, cada uno con su propio `try/catch` para que el fallo de un contexto no aborte el resto (fuente: `CrearContextosChequeraBulkUseCaseImpl.java`, `ChequeraUseCasesTest.java`).
+- docs: `docs/persistencia-contexto-mercadopago.md` y los diagramas `flujo-creacion-preferencia.mmd`, `flujo-creacion-vacante.mmd` y `flujo-creacion-chequera-bulk.mmd` se actualizan a la persistencia vía `PATCH /updateContext/{id}/preferencia` (fuente: `docs/**`, `.github/workflows/generate-docs.yml`).
+
+### Notes
+- El flujo bulk pasa de 1 `PUT /updateContexts` a N `PATCH /updateContext/{id}/preferencia` (uno por contexto). Se prioriza no sobrescribir datos de pago; si el volumen lo exige, conviene evaluar un patch batch en `tesoreria-core-service` en lugar de volver al update completo (fuente: `CrearContextosChequeraBulkUseCaseImpl.java`, `ContextoCoreClient.java`).
+
 ## [0.13.1] - 2026-10-28
 
 ### Fixed

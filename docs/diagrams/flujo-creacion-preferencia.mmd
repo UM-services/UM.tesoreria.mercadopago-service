@@ -32,8 +32,8 @@ sequenceDiagram
         Crear->>Crear: 12. Actualiza el contexto en memoria
     end
 
-    Note over Svc,CtxSvc: Solo persiste si la preferencia se creó o cambió
-    Svc->>CtxSvc: 13. actualizar(contexto)
-    CtxSvc->>Core: 14. PUT /updateContext/{id}
+    Note over Svc,CtxSvc: Solo persiste si la preferencia se creó o se actualizó con éxito
+    Svc->>CtxSvc: 13. actualizarPreferencia(contexto)
+    CtxSvc->>Core: 14. PATCH /updateContext/{id}/preferencia
     Ctrl-->>Frontend: 15. MercadoPagoContextDto
     Frontend->>Usuario: 16. Redirige a la URL de pago

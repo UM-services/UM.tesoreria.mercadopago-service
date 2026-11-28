@@ -28,13 +28,12 @@ sequenceDiagram
         Note right of Bulk: Acumula contextos sin persistir
     end
 
-    alt Hay contextos para actualizar
-        Bulk->>CtxSvc: 13. actualizarTodos(contextos)
-        CtxSvc->>Core: 14. PUT /updateContexts en una sola llamada
-        Core-->>CtxSvc: 15. Contextos actualizados
+    loop Para cada contexto acumulado
+        Bulk->>CtxSvc: 13. actualizarPreferencia(contexto)
+        CtxSvc->>Core: 14. PATCH /updateContext/{id}/preferencia
     end
 
-    Bulk-->>Svc: 16. List de ContextoConCuota
-    Svc-->>Ctrl: 17. List de ContextoConCuota
-    Ctrl-->>Frontend: 18. List de UMPreferenceMPDto
-    Frontend->>Usuario: 19. Redirige a las URLs de pago
+    Bulk-->>Svc: 15. List de ContextoConCuota
+    Svc-->>Ctrl: 16. List de ContextoConCuota
+    Ctrl-->>Frontend: 17. List de UMPreferenceMPDto
+    Frontend->>Usuario: 18. Redirige a las URLs de pago

@@ -37,7 +37,7 @@ public class ChequearCuotaUseCaseImpl implements ChequearCuotaUseCase {
         var resultado = preferenciaCuotaService.crear(contexto, contextoConCuota.getCuota());
         if (requierePersistencia && resultado != null && resultado.getInitPoint() != null) {
             try {
-                contextoService.actualizar(resultado);
+                contextoService.actualizarPreferencia(resultado);
             } catch (Exception e) {
                 log.error("Error updating context in Core: {}", e.getMessage());
             }

@@ -1,10 +1,24 @@
 # MercadoPago Service
 
+[![UM.tesoreria.mercadopago-service Build JVM Image](https://github.com/UM-services/UM.tesoreria.mercadopago-service/actions/workflows/maven.yml/badge.svg)](https://github.com/UM-services/UM.tesoreria.mercadopago-service/actions/workflows/maven.yml)
+[![Generate Documentation](https://github.com/UM-services/UM.tesoreria.mercadopago-service/actions/workflows/generate-docs.yml/badge.svg)](https://github.com/UM-services/UM.tesoreria.mercadopago-service/actions/workflows/generate-docs.yml)
+
+[![Java](https://img.shields.io/badge/Java-25-red?logo=java)](https://www.java.com)
+[![Version](https://img.shields.io/badge/Version-0.13.2-orange)](https://github.com/UM-services/UM.tesoreria.mercadopago-service)
+[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.1.2-brightgreen?logo=spring)](https://spring.io/projects/spring-boot)
+[![Spring Cloud](https://img.shields.io/badge/Spring%20Cloud-2025.1.4-blue?logo=spring)](https://spring.io/projects/spring-cloud)
+[![MercadoPago](https://img.shields.io/badge/MercadoPago%20SDK-3.7.0-lightblue?logo=mercadopago)](https://www.mercadopago.com.ar/developers/es)
+[![OpenAPI](https://img.shields.io/badge/OpenAPI-3.1.1-green?logo=openapi-initiative)](https://www.openapis.org/)
+[![Maven](https://img.shields.io/badge/Maven-3.9+-purple?logo=apache-maven)](https://maven.apache.org/)
+[![Kafka](https://img.shields.io/badge/Apache%20Kafka-spring--boot--starter--kafka-black?logo=apachekafka)](https://kafka.apache.org)
+[![Caffeine](https://img.shields.io/badge/Caffeine-cache-blue)](https://github.com/ben-manes/caffeine)
+[![Docker](https://img.shields.io/badge/Docker-multi--stage-blue?logo=docker)](https://www.docker.com)
+
 Servicio de integración con MercadoPago para la gestión de pagos y preferencias.
 
 ## Versión del Proyecto
 
-- **Versión actual:** 0.13.1 _(fuente: pom.xml)_
+- **Versión actual:** 0.13.2 _(fuente: pom.xml)_
 
 ## Características Principales
 
@@ -217,17 +231,6 @@ El servicio implementa logging detallado para:
 Este proyecto está bajo la Licencia MIT - ver el archivo [LICENSE](LICENSE) para más detalles.
 
 # UM.tesoreria.mercadopago-service
-
-[![UM.tesoreria.mercadopago-service Build JVM Image](https://github.com/UM-services/UM.tesoreria.mercadopago-service/actions/workflows/maven.yml/badge.svg)](https://github.com/UM-services/UM.tesoreria.mercadopago-service/actions/workflows/maven.yml)
-[![Generate Documentation](https://github.com/UM-services/UM.tesoreria.mercadopago-service/actions/workflows/generate-docs.yml/badge.svg)](https://github.com/UM-services/UM.tesoreria.mercadopago-service/actions/workflows/generate-docs.yml)
-
-[![Java](https://img.shields.io/badge/Java-25-red?logo=java)](https://www.java.com)
-[![Version](https://img.shields.io/badge/Version-0.13.1-orange)](https://github.com/UM-services/UM.tesoreria.mercadopago-service)
-[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.1.2-brightgreen?logo=spring)](https://spring.io/projects/spring-boot)
-[![Spring Cloud](https://img.shields.io/badge/Spring%20Cloud-2025.1.4-blue?logo=spring)](https://spring.io/projects/spring-cloud)
-[![MercadoPago](https://img.shields.io/badge/MercadoPago%20SDK-3.7.0-lightblue?logo=mercadopago)](https://www.mercadopago.com.ar/developers/es)
-[![OpenAPI](https://img.shields.io/badge/OpenAPI-3.1.1-green?logo=openapi-initiative)](https://www.openapis.org/)
-[![Maven](https://img.shields.io/badge/Maven-3.9+-purple?logo=apache-maven)](https://maven.apache.org/)
 
 ## Autor ✍️
 
