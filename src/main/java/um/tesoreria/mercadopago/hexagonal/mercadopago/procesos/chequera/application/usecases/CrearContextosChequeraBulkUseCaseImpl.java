@@ -41,11 +41,11 @@ public class CrearContextosChequeraBulkUseCaseImpl implements CrearContextosCheq
             }
         }
 
-        if (!contextsToUpdate.isEmpty()) {
+        for (var contexto : contextsToUpdate) {
             try {
-                contextoService.actualizarTodos(contextsToUpdate);
+                contextoService.actualizarPreferencia(contexto);
             } catch (Exception e) {
-                log.error("Error updating contexts in Core in bulk: {}", e.getMessage());
+                log.error("Error updating context in Core in bulk: {}", e.getMessage());
             }
         }
 

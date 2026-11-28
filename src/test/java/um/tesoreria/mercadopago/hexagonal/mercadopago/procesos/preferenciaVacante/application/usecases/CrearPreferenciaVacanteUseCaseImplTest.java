@@ -70,7 +70,7 @@ class CrearPreferenciaVacanteUseCaseImplTest {
 
         assertThat(result.getInitPoint()).isEqualTo("https://mp/init");
         assertThat(result.getPreferenceId()).isEqualTo("pref-1");
-        verify(contextoService).actualizar(contexto);
+        verify(contextoService).actualizarPreferencia(contexto);
         verify(audit).publishPreferenceCreated(eq("pref-1"), any());
     }
 
@@ -84,7 +84,7 @@ class CrearPreferenciaVacanteUseCaseImplTest {
                 .thenThrow(new MercadoPagoException("boom", 500, "error", null));
 
         assertThat(useCase.crear(contexto, reserva).getInitPoint()).isNull();
-        verify(contextoService, never()).actualizar(any());
+        verify(contextoService, never()).actualizarPreferencia(any());
         verify(audit).publishPreferenceFailed("INSERT", null, "boom");
     }
 

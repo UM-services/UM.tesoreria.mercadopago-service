@@ -26,8 +26,8 @@ sequenceDiagram
         MPSvc->>MP_API: 8. POST /checkout/preferences
         MP_API-->>MPSvc: 9. init_point, preferenceId
         MPSvc-->>Caso: 10. PreferenciaMercadoPago
-        Caso->>CtxSvc: 11. actualizar(contexto)
-        CtxSvc->>Core: 12. PUT /updateContext/{id}
+        Caso->>CtxSvc: 11. actualizarPreferencia(contexto)
+        CtxSvc->>Core: 12. PATCH /updateContext/{id}/preferencia
     end
 
     Ctrl-->>Frontend: 13. MercadoPagoContextDto
