@@ -34,7 +34,7 @@ public class CrearContextosChequeraUseCaseImpl implements CrearContextosChequera
                 var contexto = preferenciaCuotaService.crear(contextoConCuota.getContexto(), contextoConCuota.getCuota());
                 if (contexto != null) {
                     try {
-                        contextoService.actualizar(contexto);
+                        contextoService.actualizarPreferencia(contexto);
                     } catch (Exception e) {
                         log.error("Error updating context in Core: {}", e.getMessage());
                     }

@@ -40,7 +40,7 @@ public class CrearPreferenciaVacanteUseCaseImpl implements CrearPreferenciaVacan
             contexto.setInitPoint(preferencia.getInitPoint());
             contexto.setPreferenceId(preferencia.getId());
             contexto.setPreference(preferencia.getJson());
-            contextoService.actualizar(contexto);
+            contextoService.actualizarPreferencia(contexto);
             audit.publishPreferenceCreated(preferencia.getId(), PreferenceSnapshot.of(contexto));
         } catch (MercadoPagoException e) {
             log.error("MercadoPago API Error -> Status: {}, Message: {}, Response: {}",

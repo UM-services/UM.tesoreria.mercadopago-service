@@ -10,6 +10,10 @@ import um.tesoreria.mercadopago.hexagonal.mercadopago.shared.domain.model.Cheque
 import um.tesoreria.mercadopago.hexagonal.mercadopago.shared.domain.model.ContextoMercadoPago;
 import um.tesoreria.mercadopago.hexagonal.mercadopago.shared.domain.model.PreferenciaMercadoPago;
 
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+import java.util.Objects;
+
 @Service
 @RequiredArgsConstructor
 public class PreferenciaCuotaService {
@@ -25,15 +29,32 @@ public class PreferenciaCuotaService {
 
     /**
      * Crea o actualiza la preferencia en Mercado Pago y persiste el contexto una única vez
-     * mediante el caso de uso de actualización. Solo persiste si el contexto fue modificado.
+     * mediante el patch de preferencia (nunca toca datos de pago).
+     *
+     * <p>No marca {@code changed=0} si la actualización falló: en ese caso el contexto queda
+     * pendiente para el próximo barrido.</p>
      */
     public ContextoMercadoPago crearYGuardar(ContextoMercadoPago contexto, ChequeraCuota cuota) {
         boolean requierePersistencia = contexto != null
                 && (contexto.getInitPoint() == null || Byte.valueOf((byte) 1).equals(contexto.getChanged()));
+        String preferenciaAnterior = contexto == null ? null : contexto.getPreferenceId();
+
         var resultado = crear(contexto, cuota);
-        if (requierePersistencia && resultado != null && resultado.getInitPoint() != null) {
-            contextoService.actualizar(resultado);
+        if (!requierePersistencia || resultado == null || resultado.getInitPoint() == null) {
+            return resultado;
         }
+
+        boolean creoPreferencia = preferenciaAnterior == null
+                || !Objects.equals(preferenciaAnterior, resultado.getPreferenceId());
+        boolean actualizo = Byte.valueOf((byte) 0).equals(resultado.getChanged());
+        if (!creoPreferencia && !actualizo) {
+            return resultado;
+        }
+
+        // La preferencia quedó publicada: deja de estar "changed" y registra la fecha.
+        resultado.setChanged((byte) 0);
+        resultado.setLastVencimientoUpdated(OffsetDateTime.now(ZoneOffset.UTC));
+        contextoService.actualizarPreferencia(resultado);
         return resultado;
     }
 
