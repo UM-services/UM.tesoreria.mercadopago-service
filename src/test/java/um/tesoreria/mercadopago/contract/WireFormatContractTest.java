@@ -1,8 +1,10 @@
 package um.tesoreria.mercadopago.contract;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.DeserializationFeature;
+
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import org.junit.jupiter.api.Test;
 import um.tesoreria.mercadopago.hexagonal.mercadopago.shared.infrastructure.dto.MercadoPagoContextDto;
 import um.tesoreria.mercadopago.hexagonal.mercadopago.shared.infrastructure.dto.PaymentNotificationDto;
@@ -20,7 +22,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class WireFormatContractTest {
 
-    private static final ObjectMapper MAPPER = JsonMapper.builder().findAndAddModules().build();
+    private static final ObjectMapper MAPPER = JsonMapper.builder().disable(DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES).findAndAddModules().build();
     private static final OffsetDateTime FECHA = OffsetDateTime.of(2026, 10, 31, 0, 0, 0, 0, ZoneOffset.UTC);
 
     @Test
@@ -49,14 +51,14 @@ class WireFormatContractTest {
 
         JsonNode node = MAPPER.readTree(MAPPER.writeValueAsString(contexto));
 
-        assertThat(node.fieldNames()).toIterable().containsExactlyInAnyOrder(
+        assertThat(node.propertyNames()).containsExactlyInAnyOrder(
                 "mercadoPagoContextId", "chequeraCuotaId", "reservaVacanteId", "initPoint",
                 "fechaVencimiento", "importe", "changed", "lastVencimientoUpdated", "preferenceId",
                 "preference", "activo", "chequeraPagoId", "idMercadoPago", "status", "fechaPago",
                 "fechaAcreditacion", "dateLastUpdated", "importePagado", "payment", "chequeraCuota",
                 "reservaVacante");
-        assertThat(node.get("fechaVencimiento").asText()).isEqualTo("2026-10-31T00:00:00Z");
-        assertThat(node.get("reservaVacanteId").asText()).isEqualTo("550e8400-e29b-41d4-a716-446655440000");
+        assertThat(node.get("fechaVencimiento").asString()).isEqualTo("2026-10-31T00:00:00Z");
+        assertThat(node.get("reservaVacanteId").asString()).isEqualTo("550e8400-e29b-41d4-a716-446655440000");
         assertThat(node.get("importe").decimalValue()).isEqualByComparingTo("1234.50");
         assertThat(node.get("changed").asInt()).isEqualTo(1);
         assertThat(node.get("chequeraCuota").isNull()).isTrue();
@@ -90,13 +92,13 @@ class WireFormatContractTest {
 
         JsonNode node = MAPPER.readTree(MAPPER.writeValueAsString(dto));
 
-        assertThat(node.fieldNames()).toIterable().containsExactlyInAnyOrder(
+        assertThat(node.propertyNames()).containsExactlyInAnyOrder(
                 "mercadoPagoContext", "chequeraCuota", "reservaVacante",
                 "fechaVencimientoDestino", "importeDestino");
         assertThat(node.get("chequeraCuota").isNull()).isTrue();
         assertThat(node.get("fechaVencimientoDestino").isNull()).isTrue();
         assertThat(node.get("importeDestino").isNull()).isTrue();
-        assertThat(node.get("reservaVacante").get("campanha").get("nombre").asText())
+        assertThat(node.get("reservaVacante").get("campanha").get("nombre").asString())
                 .isEqualTo("Curso de verano");
     }
 
@@ -135,7 +137,7 @@ class WireFormatContractTest {
 
         JsonNode node = MAPPER.readTree(MAPPER.writeValueAsString(event));
 
-        assertThat(node.fieldNames()).toIterable().containsExactlyInAnyOrder(
+        assertThat(node.propertyNames()).containsExactlyInAnyOrder(
                 "mercadoPagoContextId", "chequeraCuotaId", "reservaVacanteId", "paymentId", "status",
                 "statusDetail", "dateApproved", "dateCreated", "dateLastUpdated", "transactionAmount",
                 "paymentJson", "source");
@@ -144,7 +146,7 @@ class WireFormatContractTest {
         // serializer de producción: este mapper de tools.jackson escribe epochs por defecto.
         assertThat(node.has("dateLastUpdated")).isTrue();
         assertThat(node.get("transactionAmount").decimalValue()).isEqualByComparingTo("1234.50");
-        assertThat(node.get("source").asText()).isEqualTo("IPN_LEGACY");
+        assertThat(node.get("source").asString()).isEqualTo("IPN_LEGACY");
     }
 
 }

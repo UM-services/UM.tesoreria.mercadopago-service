@@ -1,7 +1,9 @@
 package um.tesoreria.mercadopago.contract;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.DeserializationFeature;
+
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import feign.Client;
 import feign.Feign;
 import feign.Request;
@@ -29,7 +31,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class FeignClientsContractTest {
 
-    private static final ObjectMapper MAPPER = JsonMapper.builder().findAndAddModules().build();
+    private static final ObjectMapper MAPPER = JsonMapper.builder().disable(DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES).findAndAddModules().build();
 
     private RecordingClient http;
     private RecordingEncoder encoder;

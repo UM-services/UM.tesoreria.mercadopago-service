@@ -4,11 +4,11 @@
 [![Generate Documentation](https://github.com/UM-services/UM.tesoreria.mercadopago-service/actions/workflows/generate-docs.yml/badge.svg)](https://github.com/UM-services/UM.tesoreria.mercadopago-service/actions/workflows/generate-docs.yml)
 
 [![Java](https://img.shields.io/badge/Java-25-red?logo=java)](https://www.java.com)
-[![Version](https://img.shields.io/badge/Version-0.13.2-orange)](https://github.com/UM-services/UM.tesoreria.mercadopago-service)
-[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.1.2-brightgreen?logo=spring)](https://spring.io/projects/spring-boot)
-[![Spring Cloud](https://img.shields.io/badge/Spring%20Cloud-2025.1.4-blue?logo=spring)](https://spring.io/projects/spring-cloud)
+[![Version](https://img.shields.io/badge/Version-0.14.0-orange)](https://github.com/UM-services/UM.tesoreria.mercadopago-service)
+[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.2.0-brightgreen?logo=spring)](https://spring.io/projects/spring-boot)
+[![Spring Cloud](https://img.shields.io/badge/Spring%20Cloud-2026.0.0-blue?logo=spring)](https://spring.io/projects/spring-cloud)
 [![MercadoPago](https://img.shields.io/badge/MercadoPago%20SDK-3.7.0-lightblue?logo=mercadopago)](https://www.mercadopago.com.ar/developers/es)
-[![OpenAPI](https://img.shields.io/badge/OpenAPI-3.1.1-green?logo=openapi-initiative)](https://www.openapis.org/)
+[![OpenAPI](https://img.shields.io/badge/OpenAPI-3.3.0-green?logo=openapi-initiative)](https://www.openapis.org/)
 [![Maven](https://img.shields.io/badge/Maven-3.9+-purple?logo=apache-maven)](https://maven.apache.org/)
 [![Kafka](https://img.shields.io/badge/Apache%20Kafka-spring--boot--starter--kafka-black?logo=apachekafka)](https://kafka.apache.org)
 [![Caffeine](https://img.shields.io/badge/Caffeine-cache-blue)](https://github.com/ben-manes/caffeine)
@@ -18,7 +18,7 @@ Servicio de integración con MercadoPago para la gestión de pagos y preferencia
 
 ## Versión del Proyecto
 
-- **Versión actual:** 0.13.2 _(fuente: pom.xml)_
+- **Versión actual:** 0.14.0 _(fuente: pom.xml)_
 
 ## Características Principales
 
@@ -53,10 +53,10 @@ Fuera del slice, el paquete `audit` implementa la captura y el envío de eventos
 ## Requisitos
 
 - Java 25 _(fuente: pom.xml)_
-- Spring Boot 4.1.2 _(fuente: pom.xml)_
-- Spring Cloud 2025.1.4 _(fuente: pom.xml)_
+- Spring Boot 4.2.0 _(fuente: pom.xml)_
+- Spring Cloud 2026.0.0 _(fuente: pom.xml)_
 - MercadoPago SDK Java 3.7.0 _(fuente: pom.xml)_
-- Springdoc OpenAPI 3.1.1 _(fuente: pom.xml)_
+- Springdoc OpenAPI 3.3.0 _(fuente: pom.xml)_
 
 ## Configuración
 
@@ -262,11 +262,11 @@ El estado actual del proyecto, incluyendo issues activos y milestones, se puede 
 ## Tecnologías
 
 - Java 25 _(fuente: pom.xml)_
-- Spring Boot 4.1.2 _(fuente: pom.xml)_
-- Spring Cloud 2025.1.4 _(fuente: pom.xml)_
+- Spring Boot 4.2.0 _(fuente: pom.xml)_
+- Spring Cloud 2026.0.0 _(fuente: pom.xml)_
 - MercadoPago SDK Java 3.7.0 _(fuente: pom.xml)_
 - Caffeine (para caché)
-- Springdoc OpenAPI 3.1.1 _(fuente: pom.xml)_
+- Springdoc OpenAPI 3.3.0 _(fuente: pom.xml)_
 
 ## Endpoints
 
