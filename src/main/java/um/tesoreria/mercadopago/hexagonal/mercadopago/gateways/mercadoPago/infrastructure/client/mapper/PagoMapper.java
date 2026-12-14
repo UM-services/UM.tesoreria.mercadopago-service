@@ -1,7 +1,9 @@
 package um.tesoreria.mercadopago.hexagonal.mercadopago.gateways.mercadoPago.infrastructure.client.mapper;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.DeserializationFeature;
+
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.json.JsonMapper;
 import com.mercadopago.resources.payment.Payment;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -16,12 +18,12 @@ public class PagoMapper {
 
         String paymentString = null;
         try {
-            paymentString = JsonMapper.builder()
+            paymentString = JsonMapper.builder().disable(DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES)
                     .findAndAddModules()
                     .build()
                     .writerWithDefaultPrettyPrinter()
                     .writeValueAsString(payment);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             log.error("PaymentString Error -> {}", e.getMessage());
         }
 

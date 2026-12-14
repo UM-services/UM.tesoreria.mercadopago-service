@@ -1,7 +1,9 @@
 package um.tesoreria.mercadopago.contract;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.DeserializationFeature;
+
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import org.apache.kafka.clients.producer.ProducerConfig;
 import org.apache.kafka.common.header.Headers;
 import org.apache.kafka.common.header.internals.RecordHeaders;
@@ -37,15 +39,15 @@ class KafkaContractTest {
         Headers headers = new RecordHeaders();
         byte[] payload = configuration.paymentSerializer().serialize("payment-processed", headers, event);
 
-        JsonNode node = new ObjectMapper().readTree(payload);
-        assertThat(node.fieldNames()).toIterable().containsExactlyInAnyOrder(
+        JsonNode node = JsonMapper.builder().disable(DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES).build().readTree(payload);
+        assertThat(node.propertyNames()).containsExactlyInAnyOrder(
                 "mercadoPagoContextId", "chequeraCuotaId", "reservaVacanteId", "paymentId", "status",
                 "statusDetail", "dateApproved", "dateCreated", "dateLastUpdated", "transactionAmount",
                 "paymentJson", "source");
-        assertThat(node.get("paymentId").asText()).isEqualTo("12345");
+        assertThat(node.get("paymentId").asString()).isEqualTo("12345");
         assertThat(node.get("transactionAmount").decimalValue()).isEqualByComparingTo("1234.50");
-        assertThat(node.get("source").asText()).isEqualTo("WEBHOOK_V1");
-        assertThat(node.get("dateLastUpdated").asText()).isEqualTo("2026-10-31T01:00:00Z");
+        assertThat(node.get("source").asString()).isEqualTo("WEBHOOK_V1");
+        assertThat(node.get("dateLastUpdated").asString()).isEqualTo("2026-10-31T01:00:00Z");
         assertThat(headers.lastHeader("__TypeId__")).isNull();
     }
 
@@ -54,7 +56,7 @@ class KafkaContractTest {
         var configuration = new KafkaConfiguration();
         byte[] payload = configuration.paymentSerializer().serialize("payment-processed", new RecordHeaders(), wireEvent());
 
-        var mapper = JsonMapper.builder().findAndAddModules().build();
+        var mapper = JsonMapper.builder().disable(DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES).findAndAddModules().build();
         var deserializer = new JacksonJsonDeserializer<>(PaymentProcessedEvent.class, mapper, false);
 
         PaymentProcessedEvent event = deserializer.deserialize("payment-processed", new RecordHeaders(), payload);
@@ -73,7 +75,7 @@ class KafkaContractTest {
         Headers headers = new RecordHeaders();
         headers.add("__TypeId__", "com.desconocido.Evento".getBytes(java.nio.charset.StandardCharsets.UTF_8));
 
-        var mapper = JsonMapper.builder().findAndAddModules().build();
+        var mapper = JsonMapper.builder().disable(DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES).findAndAddModules().build();
         var deserializer = new JacksonJsonDeserializer<>(PaymentProcessedEvent.class, mapper, false);
 
         PaymentProcessedEvent event = deserializer.deserialize("payment-processed", headers, payload);
