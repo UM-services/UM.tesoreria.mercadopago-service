@@ -2,6 +2,21 @@
 
 Todos los cambios notables en este proyecto serán documentados en este archivo.
 
+## [0.14.0] - 2026-12-14
+
+### Changed
+- chore(deps): Spring Boot `4.1.2` → `4.2.0` (`spring-boot-starter-parent`), Spring Cloud `2025.1.4` → `2026.0.0` (`spring-cloud.version`), `springdoc-openapi-starter-webmvc-ui` `3.1.1` → `3.3.0` y `jacoco-maven-plugin` `0.8.15` → `0.8.16` (fuente: `pom.xml`, `git diff HEAD`).
+- chore(deps): Se eliminan de `dependencyManagement` los pins explícitos de `commons-fileupload` `1.6.0`, `commons-lang3` `3.21.0`, `gson` `2.14.0`, `snappy` `0.5`, `commons-lang` `2.6` y `plexus-utils` `4.1.0`; se mantiene `commons-beanutils` `1.11.0` (fuente: `pom.xml`, `git diff HEAD`).
+- refactor(json): `PagoMapper` y `Jsonifier` migran de Jackson 2 a Jackson 3 (`tools.jackson.*`), usando `JsonMapper`, `ObjectMapper`, `ObjectWriter`, `DeserializationFeature` y `JacksonException`; se deshabilita `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` para conservar el comportamiento ante nulos en primitivos (fuente: `PagoMapper.java`, `Jsonifier.java`, `git diff HEAD`).
+- test(contract): `FeignClientsContractTest`, `KafkaContractTest` y `WireFormatContractTest` se adaptan a Jackson 3 (`propertyNames()`, `asString()`, `JsonMapper.builder()`) y deshabilitan `FAIL_ON_NULL_FOR_PRIMITIVES` (fuente: `src/test/java/um/tesoreria/mercadopago/contract/**`, `git diff HEAD`).
+
+### Documentation
+- docs(readme): Actualizadas la versión del proyecto y las referencias de Spring Boot, Spring Cloud y Springdoc OpenAPI en requisitos, badges y tecnologías (fuente: `README.md`, `pom.xml`).
+- docs(diagramas): `despliegue.mmd` actualiza la etiqueta del servicio a Spring Boot 4.2 (fuente: `docs/diagrams/despliegue.mmd`, `pom.xml`).
+
+### Notes
+- La actualización es interna: no se modifican endpoints, DTOs ni el contrato del evento `payment-processed`; los tests de contrato se ajustan por la migración de Jackson (fuente: `git diff HEAD`, `src/test/java/um/tesoreria/mercadopago/contract/**`).
+
 ## [0.13.2] - 2026-11-28
 
 ### Fixed
