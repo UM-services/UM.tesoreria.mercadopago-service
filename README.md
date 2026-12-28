@@ -4,7 +4,7 @@
 [![Generate Documentation](https://github.com/UM-services/UM.tesoreria.mercadopago-service/actions/workflows/generate-docs.yml/badge.svg)](https://github.com/UM-services/UM.tesoreria.mercadopago-service/actions/workflows/generate-docs.yml)
 
 [![Java](https://img.shields.io/badge/Java-25-red?logo=java)](https://www.java.com)
-[![Version](https://img.shields.io/badge/Version-0.14.0-orange)](https://github.com/UM-services/UM.tesoreria.mercadopago-service)
+[![Version](https://img.shields.io/badge/Version-0.14.1-orange)](https://github.com/UM-services/UM.tesoreria.mercadopago-service)
 [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.2.0-brightgreen?logo=spring)](https://spring.io/projects/spring-boot)
 [![Spring Cloud](https://img.shields.io/badge/Spring%20Cloud-2026.0.0-blue?logo=spring)](https://spring.io/projects/spring-cloud)
 [![MercadoPago](https://img.shields.io/badge/MercadoPago%20SDK-3.7.0-lightblue?logo=mercadopago)](https://www.mercadopago.com.ar/developers/es)
@@ -12,13 +12,13 @@
 [![Maven](https://img.shields.io/badge/Maven-3.9+-purple?logo=apache-maven)](https://maven.apache.org/)
 [![Kafka](https://img.shields.io/badge/Apache%20Kafka-spring--boot--starter--kafka-black?logo=apachekafka)](https://kafka.apache.org)
 [![Caffeine](https://img.shields.io/badge/Caffeine-cache-blue)](https://github.com/ben-manes/caffeine)
-[![Docker](https://img.shields.io/badge/Docker-multi--stage-blue?logo=docker)](https://www.docker.com)
+[![Docker](https://img.shields.io/badge/Docker-runtime--only-blue?logo=docker)](https://www.docker.com)
 
 Servicio de integración con MercadoPago para la gestión de pagos y preferencias.
 
 ## Versión del Proyecto
 
-- **Versión actual:** 0.14.0 _(fuente: pom.xml)_
+- **Versión actual:** 0.14.1 _(fuente: pom.xml)_
 
 ## Características Principales
 
