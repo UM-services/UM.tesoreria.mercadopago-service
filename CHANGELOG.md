@@ -2,6 +2,21 @@
 
 Todos los cambios notables en este proyecto serán documentados en este archivo.
 
+## [0.14.1] - 2026-12-28
+
+### Changed
+- build(docker): `Dockerfile` pasa a ser una imagen runtime-only sobre `eclipse-temurin:25-jre-alpine`; ya no compila con Maven dentro de Docker y copia el JAR preconstruido desde `target/um.tesoreria.mercadopago-service.jar` con `--chown=appuser:appgroup`. Se agrega `curl` con `--no-cache` y se crean `appgroup`/`appuser` en una sola capa. En local requiere ejecutar `mvn -DskipTests package` antes de `docker build` (fuente: `Dockerfile`, `.dockerignore`).
+- build(docker): Nuevo `.dockerignore` que excluye `.git`, `.github`, `.idea`, `docs`, `graphify-out`, `src`, `pom.xml`, `sql`, archivos Markdown/logs y entornos, dejando pasar únicamente `target/um.tesoreria.mercadopago-service.jar` del directorio `target` (fuente: `.dockerignore`).
+- ci(maven): Nueva propiedad `surefire.forkCount` con valor por defecto `1` en local y configuración de `maven-surefire-plugin` con `forkCount=${surefire.forkCount}` y `reuseForks=true`; los workflows `maven.yml`, `deploy-develop.yml` y `deploy-staging.yml` ejecutan Maven con `-Dsurefire.forkCount=2` para paralelizar las suites en CI (fuente: `pom.xml`, `.github/workflows/**`).
+- ci(build): Los jobs de verificación de `maven.yml`, `deploy-develop.yml` y `deploy-staging.yml` suben el JAR `tesoreria-mercadopago-jar` como artefacto (`actions/upload-artifact@v7`, retención de 1 día) y los jobs `build-image` lo descargan (`actions/download-artifact@v8`) en `target/` antes de construir la imagen; `build-image` de `maven.yml` ahora depende de `build-and-analyze` (fuente: `.github/workflows/maven.yml`, `.github/workflows/deploy-develop.yml`, `.github/workflows/deploy-staging.yml`).
+- ci(docs): `actions/upload-pages-artifact` se actualiza de `v4` a `v5` en `generate-docs.yml` (fuente: `.github/workflows/generate-docs.yml`).
+
+### Documentation
+- docs(readme): Actualizada la versión del proyecto a `0.14.1` en badge y sección de versión, y el badge de Docker pasa de `multi--stage` a `runtime--only` para reflejar el `Dockerfile` actual (fuente: `README.md`, `pom.xml`, `Dockerfile`).
+
+### Notes
+- No se modifican endpoints, DTOs, configuración de la aplicación ni contrato de eventos; el cambio es de empaquetado, CI y ejecución de tests (fuente: `git diff HEAD`).
+
 ## [0.14.0] - 2026-12-14
 
 ### Changed
