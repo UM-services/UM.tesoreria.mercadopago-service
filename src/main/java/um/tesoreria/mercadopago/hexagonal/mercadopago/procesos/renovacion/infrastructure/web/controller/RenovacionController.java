@@ -1,5 +1,6 @@
 package um.tesoreria.mercadopago.hexagonal.mercadopago.procesos.renovacion.infrastructure.web.controller;
 
+import um.tesoreria.mercadopago.configuration.security.RequierePermiso;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -10,6 +11,7 @@ import um.tesoreria.mercadopago.hexagonal.mercadopago.procesos.renovacion.domain
 import um.tesoreria.mercadopago.hexagonal.mercadopago.procesos.renovacion.domain.model.SolicitudRenovacion;
 import um.tesoreria.mercadopago.hexagonal.mercadopago.procesos.renovacion.domain.ports.in.RenovarVencimientosUseCase;
 
+@RequierePermiso("pagos.mercadopago.administrar")
 @RestController
 @RequestMapping("/api/tesoreria/mercadopago/renovacion")
 @RequiredArgsConstructor

@@ -66,7 +66,7 @@ sequenceDiagram
     Filter->>Ctx: clear()
     loop cada sender-delay-ms
         Sender->>Queue: drain(batch-size)
-        Sender->>Audit: POST /api/tesoreria/auditoria/evento/lote (X-API-Key)
+        Sender->>Audit: POST /api/tesoreria/auditoria/evento/lote (X-API-Key, X-Audit-Service)
         Audit-->>Sender: accepted / rejected[index]
     end
 ```
@@ -99,7 +99,7 @@ En tests, `src/test/resources/bootstrap.yml` fija `tesoreria.audit.mode: OFF`.
 ## Entrega y reintentos
 
 `AuditSender` envía a `POST {url}/api/tesoreria/auditoria/evento/lote` con `Content-Type:
-application/json` y header `X-API-Key`:
+application/json`, header `X-API-Key` y header `X-Audit-Service: tesoreria-mercadopago`:
 
 - `400`, `401`, `403`, `422`: el lote se descarta y se loguea el motivo.
 - Otros estados HTTP y errores de red: se reintentan hasta `max-attempts`; pasado ese punto el

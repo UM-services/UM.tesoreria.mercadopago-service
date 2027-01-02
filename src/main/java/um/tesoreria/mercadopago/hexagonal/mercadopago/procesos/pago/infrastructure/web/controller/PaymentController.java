@@ -1,5 +1,6 @@
 package um.tesoreria.mercadopago.hexagonal.mercadopago.procesos.pago.infrastructure.web.controller;
 
+import um.tesoreria.mercadopago.configuration.security.RequierePermiso;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -53,6 +54,7 @@ public class PaymentController {
         return responder(pagoService.processPaymentWebhook(cabeceras, null));
     }
 
+    @RequierePermiso("pagos.mercadopago.administrar")
     @GetMapping("/update/{dataId}")
     public ResponseEntity<Void> update(@PathVariable String dataId) {
         return pagoService.retrieveAndPublishPayment(dataId)

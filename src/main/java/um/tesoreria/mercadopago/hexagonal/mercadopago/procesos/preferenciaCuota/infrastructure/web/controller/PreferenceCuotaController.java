@@ -1,5 +1,6 @@
 package um.tesoreria.mercadopago.hexagonal.mercadopago.procesos.preferenciaCuota.infrastructure.web.controller;
 
+import um.tesoreria.mercadopago.configuration.security.RequierePermiso;
 import com.mercadopago.resources.preference.Preference;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -24,6 +25,7 @@ public class PreferenceCuotaController {
     private final PreferenciaDtoMapper preferenciaDtoMapper;
     private final ContextoMercadoPagoDtoMapper contextoMapper;
 
+    @RequierePermiso("pagos.mercadopago.administrar")
     @PostMapping("/create")
     public ResponseEntity<MercadoPagoContextDto> createPreference(@RequestBody UMPreferenceMPDto dto) {
         var contextoConCuota = preferenciaDtoMapper.toDomain(dto);
@@ -33,6 +35,7 @@ public class PreferenceCuotaController {
         return ResponseEntity.ok(contextoMapper.toDto(contexto));
     }
 
+    @RequierePermiso("pagos.mercadopago.administrar")
     @GetMapping("/retrieve/{preferenceId}")
     public ResponseEntity<Preference> retrievePreference(@PathVariable String preferenceId) {
         var preferencia = preferenciaCuotaService.recuperar(preferenceId);

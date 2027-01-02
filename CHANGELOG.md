@@ -2,6 +2,26 @@
 
 Todos los cambios notables en este proyecto serán documentados en este archivo.
 
+## [0.15.0] - 2027-01-01
+
+### Added
+- feat(security): Autenticación JWT en `configuration/security`: `JwtAuthenticationFilter` valida el bearer con `NimbusJwtDecoder` contra el JWKS de core (`app.security.jwk-set-uri`, emisor `app.security.issuer`, audiencias `app.security.audiences`) y responde `401` JSON ante token faltante o inválido; `SecurityConfiguration` registra el filtro en orden `10`, habilita el interceptor de permisos y sólo deja públicos `/actuator/health`, `/actuator/health/**`, `/error` y `/api/tesoreria/mercadopago/payment/listener`. Se puede desactivar con `app.security.enabled=false` (fuente: `JwtAuthenticationFilter.java`, `SecurityConfiguration.java`, `src/test/resources/application.yml`).
+- feat(security): Autorización por permisos con `@RequierePermiso` + `PermisoInterceptor` + `PermisoEvaluator`: consulta `GET /permisoEfectivo/usuario/{userId}` en core con el token del usuario y cachea el resultado 60 s; los tokens con `ROLE_SERVICE` se aceptan por defecto (`permitirServicio=true`). Los controladores exigen `pagos.mercadopago.consultar` (`CheckingController`) o `pagos.mercadopago.administrar` (`ChequeraController`, `PreferenceCuotaController`, `PreferenceVacanteController`, `RenovacionController` y `GET /payment/update/{dataId}`) (fuente: `PermisoInterceptor.java`, `PermisoEvaluator.java`, controladores).
+- feat(security): `FeignAuthorizationConfig` propaga el header `Authorization` del request actual a las llamadas Feign; sin contexto HTTP (jobs/schedulers/Kafka) obtiene un JWT de servicio con `ServiceTokenClient` (`POST /auth/service-token`, client credentials `APP_SERVICE_CLIENT_ID`/`APP_SERVICE_CLIENT_SECRET`, cacheado por audiencia y limitado a servicios internos conocidos) (fuente: `FeignAuthorizationConfig.java`, `ServiceTokenClient.java`).
+- feat(audit): `AuditSender` agrega el header `X-Audit-Service: tesoreria-mercadopago` a los lotes enviados a `tesoreria-auditoria` (fuente: `AuditSender.java`).
+- feat(deps): Nueva dependencia `org.springframework.security:spring-security-oauth2-jose` (fuente: `pom.xml`).
+
+### Changed
+- refactor(security): Se elimina `SwaggerSecurityConfig` (Basic Auth de Swagger) y se reemplaza por `PermissiveSecurityConfig` (sin usuarios en memoria, CSRF/Basic/form/logout deshabilitados, `permitAll`; la autenticación real la resuelven JWT/servicio) (fuente: `SwaggerSecurityConfig.java`, `PermissiveSecurityConfig.java`).
+- chore(config): `bootstrap.yml` quita credenciales y defaults inseguros: `app.access-token`, `app.notification-url` y `app.secret-key` quedan vacíos por defecto y se cablean a `APP_ACCESS_TOKEN`, `APP_NOTIFICATION_URL` y `APP_SECRET_KEY`; `app.logging` pasa de `DEBUG` fijo a `${APP_LOGGING:info}`; Swagger/OpenAPI queda deshabilitado por defecto (`APP_SWAGGER_ENABLED=false`); actuator expone sólo `health,info`, con probes habilitados y `show-details: never` (fuente: `src/main/resources/bootstrap.yml`).
+
+### Documentation
+- docs(readme): Actualizada la versión a `0.15.0`, badges y secciones de configuración/seguridad, Swagger, actuator, auditoría y diagramas (fuente: `README.md`, `pom.xml`).
+- docs(audit): `docs/auditoria-mercadopago.md` y `docs/diagrams/flujo-auditoria.mmd` documentan el header `X-Audit-Service`; `docs/diagrams/despliegue.mmd` muestra las llamadas de autenticación contra core (JWKS y service token) y el header de auditoría (fuente: `docs/**`).
+
+### Notes
+- Con `app.security.enabled=true` (default) los endpoints de negocio requieren JWT válido y permiso en core; sin las variables de cliente de servicio, las llamadas Feign sin usuario (schedulers/Kafka) no obtienen token. El listener de pagos sigue público porque Mercado Pago no envía JWT (fuente: `SecurityConfiguration.java`, `ServiceTokenClient.java`, `FeignAuthorizationConfig.java`).
+
 ## [0.14.1] - 2026-12-28
 
 ### Changed

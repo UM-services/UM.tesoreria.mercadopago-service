@@ -16,5 +16,6 @@ flowchart TD
     end
 
     APP -->|"HTTPS/REST"| MP_API
-    APP -->|"Feign Client / HTTP"| CORE
-    APP -->|"HTTP / lotes con X-API-Key"| AUDIT
+    APP -->|"Feign Client / HTTP con Authorization o JWT de servicio"| CORE
+    APP -->|"JWKS (validación JWT) y POST /auth/service-token"| CORE
+    APP -->|"HTTP / lotes con X-API-Key y X-Audit-Service"| AUDIT

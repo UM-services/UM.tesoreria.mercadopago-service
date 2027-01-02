@@ -1,5 +1,6 @@
 package um.tesoreria.mercadopago.hexagonal.mercadopago.procesos.chequera.infrastructure.web.controller;
 
+import um.tesoreria.mercadopago.configuration.security.RequierePermiso;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -12,6 +13,7 @@ import um.tesoreria.mercadopago.hexagonal.mercadopago.shared.infrastructure.mapp
 
 import java.util.List;
 
+@RequierePermiso("pagos.mercadopago.administrar")
 @RestController
 @RequestMapping("/api/tesoreria/mercadopago/chequera")
 @RequiredArgsConstructor
