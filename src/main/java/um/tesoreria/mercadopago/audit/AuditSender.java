@@ -71,6 +71,7 @@ public class AuditSender {
             ResponseEntity<String> response = restClient.post()
                     .uri(properties.getUrl() + "/api/tesoreria/auditoria/evento/lote")
                     .header("X-API-Key", properties.getApiKey())
+                    .header("X-Audit-Service", "tesoreria-mercadopago")
                     .contentType(MediaType.APPLICATION_JSON)
                     .body(body)
                     .retrieve()

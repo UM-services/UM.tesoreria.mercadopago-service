@@ -4,9 +4,10 @@
 [![Generate Documentation](https://github.com/UM-services/UM.tesoreria.mercadopago-service/actions/workflows/generate-docs.yml/badge.svg)](https://github.com/UM-services/UM.tesoreria.mercadopago-service/actions/workflows/generate-docs.yml)
 
 [![Java](https://img.shields.io/badge/Java-25-red?logo=java)](https://www.java.com)
-[![Version](https://img.shields.io/badge/Version-0.14.1-orange)](https://github.com/UM-services/UM.tesoreria.mercadopago-service)
+[![Version](https://img.shields.io/badge/Version-0.15.0-orange)](https://github.com/UM-services/UM.tesoreria.mercadopago-service)
 [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.2.0-brightgreen?logo=spring)](https://spring.io/projects/spring-boot)
 [![Spring Cloud](https://img.shields.io/badge/Spring%20Cloud-2026.0.0-blue?logo=spring)](https://spring.io/projects/spring-cloud)
+[![Spring Security](https://img.shields.io/badge/Spring%20Security-6DB33F?logo=springsecurity&logoColor=white)](https://spring.io/projects/spring-security)
 [![MercadoPago](https://img.shields.io/badge/MercadoPago%20SDK-3.7.0-lightblue?logo=mercadopago)](https://www.mercadopago.com.ar/developers/es)
 [![OpenAPI](https://img.shields.io/badge/OpenAPI-3.3.0-green?logo=openapi-initiative)](https://www.openapis.org/)
 [![Maven](https://img.shields.io/badge/Maven-3.9+-purple?logo=apache-maven)](https://maven.apache.org/)
@@ -18,7 +19,7 @@ Servicio de integración con MercadoPago para la gestión de pagos y preferencia
 
 ## Versión del Proyecto
 
-- **Versión actual:** 0.14.1 _(fuente: pom.xml)_
+- **Versión actual:** 0.15.0 _(fuente: pom.xml)_
 
 ## Características Principales
 
@@ -35,7 +36,8 @@ Servicio de integración con MercadoPago para la gestión de pagos y preferencia
 - Tareas programadas para verificación automática diaria
 - Publicación del evento `payment-processed` en Kafka con payload JSON (sin header `__TypeId__`)
 - Declaración de los topics propios (`payment-processed`, `tesoreria-audit-evento`) al arrancar
-- Auditoría de requests, cambios de preferencias y ejecuciones de jobs hacia `tesoreria-auditoria` (cola en memoria + envío por lotes)
+- Auditoría de requests, cambios de preferencias y ejecuciones de jobs hacia `tesoreria-auditoria` (cola en memoria + envío por lotes con `X-API-Key` y `X-Audit-Service`)
+- Autenticación JWT contra el JWKS de `tesoreria-core-service`, autorización por permisos (`@RequierePermiso`) y propagación de identidad o JWT de servicio en clientes Feign
 
 ## Arquitectura
 
@@ -48,7 +50,7 @@ El código vive en un único slice `um.tesoreria.mercadopago.hexagonal.mercadopa
 
 Cada slice declara `domain/model`, `domain/ports/in`, `domain/ports/out`, `application/usecases` e `infrastructure`; la regla de dependencias (`domain` ← `application` ← `infrastructure` y `shared` sin depender de otras slices) se verifica en `ArquitecturaHexagonalTest`. Ver [diagrama de arquitectura hexagonal](docs/diagrams/arquitectura-hexagonal.mmd).
 
-Fuera del slice, el paquete `audit` implementa la captura y el envío de eventos de auditoría (`AuditRequestFilter`, `AuditQueue`, `AuditSender`, `AuditEventPublisher`) y `configuration` agrupa la configuración de Spring, Feign, Kafka y la declaración de topics (`KafkaTopicsConfiguration`).
+Fuera del slice, el paquete `audit` implementa la captura y el envío de eventos de auditoría (`AuditRequestFilter`, `AuditQueue`, `AuditSender`, `AuditEventPublisher`) y `configuration` agrupa la configuración de Spring, Feign (`FeignAuthorizationConfig`), Kafka (`KafkaTopicsConfiguration`) y seguridad (`configuration/security`: `SecurityConfiguration`, `JwtAuthenticationFilter`, `PermisoInterceptor`, `PermisoEvaluator`, `ServiceTokenClient`).
 
 ## Requisitos
 
@@ -57,6 +59,7 @@ Fuera del slice, el paquete `audit` implementa la captura y el envío de eventos
 - Spring Cloud 2026.0.0 _(fuente: pom.xml)_
 - MercadoPago SDK Java 3.7.0 _(fuente: pom.xml)_
 - Springdoc OpenAPI 3.3.0 _(fuente: pom.xml)_
+- Spring Security con `spring-security-oauth2-jose` (versión gestionada por Spring Boot) _(fuente: pom.xml)_
 
 ## Configuración
 
@@ -64,11 +67,20 @@ Fuera del slice, el paquete `audit` implementa la captura y el envío de eventos
 
 ```properties
 # MercadoPago
-MERCADOPAGO_ACCESS_TOKEN=your_access_token
-MERCADOPAGO_PUBLIC_KEY=your_public_key
+APP_ACCESS_TOKEN=your_access_token
+APP_NOTIFICATION_URL=https://tu-host/api/tesoreria/mercadopago/payment/listener
+APP_SECRET_KEY=your_webhook_secret
+
+# Logging y Swagger (deshabilitado por defecto)
+APP_LOGGING=info
+APP_SWAGGER_ENABLED=false
 
 # Servicios (Feign Clients)
 TESORERIA_CORE_SERVICE_URL=http://tesoreria-core-service:8080
+
+# Seguridad (JWT y permisos)
+APP_SERVICE_CLIENT_ID=<client-id>
+APP_SERVICE_CLIENT_SECRET=<client-secret>
 
 # Kafka (requerido al arrancar: spring.kafka.admin.fail-fast=true)
 SPRING_KAFKA_BOOTSTRAP_SERVERS=localhost:9092
@@ -78,10 +90,33 @@ APP_KAFKA_TOPIC_PARTITIONS=1
 APP_KAFKA_TOPIC_REPLICAS=1
 ```
 
+### Seguridad
+
+Por defecto (`app.security.enabled=true`) toda petición salvo `/actuator/health`, `/actuator/health/**`,
+`/error` y `/api/tesoreria/mercadopago/payment/listener` exige `Authorization: Bearer <JWT>` válido
+contra el JWKS de `tesoreria-core-service` (emisor `tesoreria-core`, audiencias `tesoreria` y
+`tesoreria-mercadopago-service`). El filtro responde `401` JSON ante token faltante o inválido.
+
+Los controladores usan `@RequierePermiso`: `CheckingController` exige `pagos.mercadopago.consultar`;
+`ChequeraController`, `PreferenceCuotaController`, `PreferenceVacanteController`, `RenovacionController`
+y `GET /payment/update/{dataId}` exigen `pagos.mercadopago.administrar`. El `PermisoInterceptor`
+consulta `GET /permisoEfectivo/usuario/{userId}` en core con el token del usuario (cache 60 s) y
+permite el acceso a tokens de servicio con `ROLE_SERVICE`; sin permiso válido responde `403`.
+
+Los clientes Feign reenvían el `Authorization` del request; en jobs/schedulers/Kafka sin request HTTP
+`ServiceTokenClient` solicita un JWT de servicio a `POST /auth/service-token` con
+`APP_SERVICE_CLIENT_ID`/`APP_SERVICE_CLIENT_SECRET` (sólo para servicios internos conocidos). Con
+`app.security.enabled=false` se desactiva el filtro JWT y el interceptor de permisos.
+
+El acceso de Swagger/OpenAPI está deshabilitado por defecto y se habilita con
+`APP_SWAGGER_ENABLED=true`. Actuator expone sólo `health` e `info`, con probes habilitados y sin
+detalles (`show-details: never`).
+
 ### Auditoría
 
 El paquete `audit` registra tres familias de eventos y las envía a `tesoreria-auditoria` por HTTP
-en lotes (`POST {TESORERIA_AUDIT_URL}/api/tesoreria/auditoria/evento/lote`, header `X-API-Key`):
+en lotes (`POST {TESORERIA_AUDIT_URL}/api/tesoreria/auditoria/evento/lote`, headers `X-API-Key` y
+`X-Audit-Service: tesoreria-mercadopago`):
 
 | Nivel | Entidad | Cuándo |
 | --- | --- | --- |
@@ -265,12 +300,14 @@ El estado actual del proyecto, incluyendo issues activos y milestones, se puede 
 - Spring Boot 4.2.0 _(fuente: pom.xml)_
 - Spring Cloud 2026.0.0 _(fuente: pom.xml)_
 - MercadoPago SDK Java 3.7.0 _(fuente: pom.xml)_
+- Spring Security con `spring-security-oauth2-jose` _(fuente: pom.xml)_
 - Caffeine (para caché)
 - Springdoc OpenAPI 3.3.0 _(fuente: pom.xml)_
 
 ## Endpoints
 
-La documentación de los endpoints está disponible en:
+La documentación de los endpoints está deshabilitada por defecto (`APP_SWAGGER_ENABLED=false`). Al
+habilitarla (`APP_SWAGGER_ENABLED=true`) está disponible en:
 - Swagger UI: `/swagger-ui.html`
 - OpenAPI JSON: `/v3/api-docs`
 

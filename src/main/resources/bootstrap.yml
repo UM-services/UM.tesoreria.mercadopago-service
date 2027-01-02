@@ -1,10 +1,10 @@
 app:
   port: ${APP_PORT:8080}
-  logging: DEBUG
+  logging: ${APP_LOGGING:info}
   name: tesoreria-mercadopago-service
-  access-token: access-token
-  notification-url: notification-url
-  secret-key: secret-key
+  access-token: ${APP_ACCESS_TOKEN:}
+  notification-url: ${APP_NOTIFICATION_URL:}
+  secret-key: ${APP_SECRET_KEY:}
   renovacion:
     enabled: ${APP_RENOVACION_ENABLED:true}
     cron: "${APP_RENOVACION_CRON:0 30 0 * * *}"
@@ -32,8 +32,8 @@ app:
     host: consul-service
     port: 8500
   swagger:
-    username: ${APP_SWAGGER_USERNAME:tesoreria}
-    password: ${APP_SWAGGER_PASSWORD:tesoreria}
+    username: ${APP_SWAGGER_USERNAME:}
+    password: ${APP_SWAGGER_PASSWORD:}
 
 server:
   port: ${app.port}
@@ -91,7 +91,15 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,scheduledtasks,env
+        include: health,info
   endpoint:
     health:
-      show-details: always
+      probes:
+        enabled: true
+      show-details: never
+
+springdoc:
+  api-docs:
+    enabled: ${APP_SWAGGER_ENABLED:false}
+  swagger-ui:
+    enabled: ${APP_SWAGGER_ENABLED:false}

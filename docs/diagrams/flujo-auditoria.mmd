@@ -19,6 +19,6 @@ sequenceDiagram
     Filter->>Ctx: clear()
     loop cada sender-delay-ms
         Sender->>Queue: drain(batch-size)
-        Sender->>Audit: POST /api/tesoreria/auditoria/evento/lote con X-API-Key
+        Sender->>Audit: POST /api/tesoreria/auditoria/evento/lote con X-API-Key y X-Audit-Service
         Audit-->>Sender: accepted / rejected[index]
     end
